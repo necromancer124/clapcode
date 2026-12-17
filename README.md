@@ -73,6 +73,7 @@ Nothing is installed automatically.
 1. **Brief.** You describe the video. The assistant writes `brief.md`: goal, length, style, and a numbered scene list with exact times, on-screen text and motion. Then it **stops and waits for your go**.
 2. **Build.** After your go, it writes one HTML page that defines `window.VIDEO` (size, fps, length) and `window.renderAt(t)`, a function that draws the frame at time `t`. Open the page in a browser to preview and scrub it.
 3. **Render.** `render.py` draws every frame at its exact time, captures it with a headless browser and pipes it to ffmpeg.
+   Ready-made tools save the assistant from rewriting the same helpers every project: `kit.js` (camera flights, cursor and clicks, typing, subtitle lines), `check.py` (JS errors and on-screen text without screenshots), `sheet.py` (one contact sheet), `splice.py` (re-render only the changed part and join with crossfades), `subtitles.py` (.srt and a voice-over script) and `sound.py` (music bed plus synthesized UI sounds from cue times).
 4. **Check.** It grabs stills from each scene and inspects them before calling the video done.
 
 Try the included 5-second starters, one 2D and one 3D:
@@ -89,6 +90,7 @@ The renderer serves the page's own folder on a private local address and blocks 
 ## What the plugin runs, sends and fetches
 - **Runs, only when you or your assistant render a video:** `plugins/clapcode/skills/clapcode/scripts/render.py` with your local Python. It starts a headless Chromium, Chrome or Edge through Playwright, serves the folder of the HTML page you render on a private `127.0.0.1` port while it runs, and pipes the frames to your local `ffmpeg`.
 - **Sends:** nothing. There are no hooks, no MCP servers, no telemetry and no API keys. Rendered files stay on your machine.
+- **Also runs, only when asked:** the helper tools next to it (`check.py`, `sheet.py`, `splice.py`, `subtitles.py`, `sound.py`). They read and write local files, call your local ffmpeg, and `check.py` opens the page the same way `render.py` does. `sound.py` needs numpy and synthesizes its sounds itself; nothing is downloaded.
 - **Fetches:** nothing by default. The renderer blocks every request that is not for the local page folder, unless you pass `--allow-network`. Three.js is bundled in `plugins/clapcode/skills/clapcode/assets/vendor/three/` (readable, unminified, MIT) so 3D pages render offline.
 - **Installs:** nothing on its own. Playwright, a browser and ffmpeg are installed by you, with the commands above.
 

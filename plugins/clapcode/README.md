@@ -33,6 +33,7 @@ Writing the brief needs none of these. Nothing is installed automatically.
 ## What the plugin runs, sends and fetches
 - **Runs, only when a video is rendered:** `skills/clapcode/scripts/render.py` with your local Python. It starts a headless Chromium, Chrome or Edge through Playwright, serves the folder of the page being rendered on a private `127.0.0.1` port while it runs, and pipes frames to your local ffmpeg.
 - **Sends:** nothing. There are no hooks, no MCP servers, no telemetry and no API keys. Rendered files stay on your machine.
+- **Also runs, only when asked:** the helper tools next to it (`check.py`, `sheet.py`, `splice.py`, `subtitles.py`, `sound.py`). They read and write local files, call your local ffmpeg, and `check.py` opens the page the same way `render.py` does. `sound.py` needs numpy and synthesizes its sounds itself; nothing is downloaded.
 - **Fetches:** nothing by default. The renderer blocks every request that is not for the local page folder unless you pass `--allow-network`.
 - **Bundled code:** `skills/clapcode/assets/vendor/three/` holds three.js 0.187.0, copied unmodified from the official npm package (MIT; see its `LICENSE` and `VERSION.txt`), so 3D videos render offline.
 

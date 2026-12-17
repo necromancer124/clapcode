@@ -5,7 +5,7 @@ license: MIT
 compatibility: Brief writing works with any agent that can read Markdown. Building and rendering need file and shell tools, Python 3.10+, Playwright with Chromium, Chrome, or Edge, and ffmpeg on PATH. No AI-provider API or account is used.
 metadata:
   author: necromancer124
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # clapcode: coded video
@@ -21,6 +21,10 @@ This skill provides:
 - `assets/template-3d.html`: a working 5-second 3D starter (lit, shadowed product, orbiting camera, pinned callout).
 - `assets/vendor/three/`: three.js 0.187.0 (MIT), bundled so 3D renders work offline.
 - `scripts/render.py`: renders the page to MP4, still PNGs, or a contact sheet for checking.
+- `assets/kit.js`: ready-made camera keyframes, cursor with clicks, typing, timed subtitle lines (see "Ready-made tools").
+- `scripts/check.py`, `sheet.py`, `splice.py`, `subtitles.py`, `sound.py`: checking, editing and sound tools (see "Ready-made tools").
+
+**Use the ready-made tools instead of writing your own.** Before writing any helper script or JS helper (camera moves, cursor paths, contact sheets, joining clips, subtitles, sound effects), check "Ready-made tools" below. Each tool prints compact JSON; read that instead of opening images when text is enough.
 
 Resolve SKILL_DIR as the folder that contains this SKILL.md. When installed as a Claude Code plugin, SKILL_DIR is `${CLAUDE_PLUGIN_ROOT}/skills/clapcode`. Quote paths. Write all project files and output to the user's working directory, never inside SKILL_DIR.
 
@@ -105,6 +109,23 @@ Done: an MP4 exists and the JSON shows the expected frame count, duration, and s
 6. Deliver the MP4, the HTML source, and `brief.md`, with exact paths and a short, accurate account of what was checked.
 
 Describe the result accurately: coded motion graphics, made with an AI assistant writing code. Do not call it AI-generated footage, and do not claim no AI was involved. If the user will publish it, mention that platforms have their own disclosure rules and they should check the current rules where they post.
+
+## Ready-made tools
+All live in SKILL_DIR. Run any script with `--help` for the full options; `sound.py --list` lists the sounds.
+
+| Need | Use |
+| --- | --- |
+| Camera flights, push-ins, tilts over a stage | `assets/kit.js` → `Kit.camera([[t, fx, fy, scale, rotY, rotX], ...]).apply(worldEl, t)` |
+| A pointer that moves, clicks, presses buttons | `Kit.cursor([[t, x, y, {el:'btn'}], ...])` → `.at(t)`, `.ring(t)`, `.pressed(t, 'btn')`, `.clicks` |
+| Typing, captions/subtitles, step sequences | `Kit.typed(text, t, t0, t1)`, `Kit.line(lines, t)`, `Kit.seq(t, steps)`; plus `Kit.ease/prog/lerp/rng` |
+| Find JS errors at any time, read on-screen text | `python scripts/check.py page.html` (every 0.5 s) · `--text "#caption,#sub" --times 1,4` |
+| Get cue times / lines out of the page | put them on `window.AUDIO_CUES` → `check.py page.html --export AUDIO_CUES=output/cues.json` |
+| One image instead of many stills | `python scripts/sheet.py output/sheet.png output/stills/*.png` · `--video film.mp4 --times 3,7.5` |
+| Change one part without re-rendering all | render only that part (`render.py --start/--end`), then `python scripts/splice.py out.mp4 a=v1.mp4:0-12 b=new.mp4 a=v1.mp4:14- --xfade 0.4 --audio mix.wav` (writes `out.map.json`) |
+| Subtitles (.srt) and a voice-over script | `python scripts/subtitles.py out.srt output/cues.json --names na=Narrator --script vo.txt` (`--map` moves page times to film times) |
+| Music bed + UI sound effects (click, key, typing, pop, ding, chime, whoosh, swoosh, hit) | write a small plan JSON, `python scripts/sound.py plan.json --out output/audio` → `music.wav`, `sfx.wav`, `mix.wav` (paths in the plan are relative to the plan file) |
+
+Copy `assets/kit.js` next to the page and load it with `<script src="kit.js"></script>` before your own script. To mux a finished mix onto a single render, `splice.py out.mp4 video.mp4 --audio output/audio/mix.wav` also works.
 
 ## Common pitfalls
 - Motion that depends on wall-clock time: the preview looks fine but rendered frames jump or freeze. Everything must come from `t`.
