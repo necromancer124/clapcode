@@ -1,5 +1,7 @@
 # clapcode
 
+![clapcode: cubes, a tunnel of spheres and a field of blocks fly past, then a clapperboard snaps shut on the word clapcode](docs/clapcode-hero.gif)
+
 **Coded, not generated.** Short explainer and demo videos that your AI assistant writes as code and renders to MP4.
 
 <sub>Formerly `coded-video`. Old links redirect here.</sub>
@@ -8,6 +10,8 @@ clapcode is an [Agent Skill](https://agentskills.io/specification) and Claude Co
 
 <!-- SHOWCASE -->
 ### Showcase
+
+**The loop at the top** was made with the skill itself, by a Claude Opus session using the ready-made tools: real lit 3D, four camera shots and a seamless loop, rendered and encoded to GIF from code.
 
 **A 15-second 3D product tutorial**, made by a fresh Claude Opus session from one phone photo of a supermarket shelf: brief first, then lit 3D (three.js), camera moves, pinned fact cards and step captions. The brand is made up for this demo.
 
